@@ -1,9 +1,10 @@
 package software.ulpgc.katas.architecture;
 
+import java.io.Closeable;
 import java.util.List;
 import java.util.Optional;
 
-public interface PersonStore {
+public interface PersonStore extends Closeable {
     Optional<Person> load(int id);
     List<Person> loadAll();
     void add(Person person);
