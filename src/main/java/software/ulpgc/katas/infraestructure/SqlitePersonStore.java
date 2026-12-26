@@ -20,6 +20,12 @@ public class SqlitePersonStore implements PersonStore {
         return new SqlitePersonStore(file);
     }
 
+    private SqlitePersonStore(File file) throws SQLException {
+        connection = DriverManager.getConnection("jdbc:sqlite:" + file.getAbsolutePath());
+        connection.setAutoCommit(false);
+        statement = connection.prepareStatement(ADD_PERSON);
+    }
+
     private static final String ADD_PERSON = """
             INSERT INTO people (id, name, birthday)
             VALUES (?, ?, ?)
@@ -27,24 +33,6 @@ public class SqlitePersonStore implements PersonStore {
                 name = excluded.name,
                 birthday = excluded.birthday
             """;
-
-    private SqlitePersonStore(File file) throws SQLException {
-        connection = DriverManager.getConnection("jdbc:sqlite:" + file.getAbsolutePath());
-        connection.setAutoCommit(false);
-        statement = connection.prepareStatement(ADD_PERSON);
-    }
-
-    @Override
-    public Optional<Person> load(int id) {
-        try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM people WHERE id = ?")) {
-            statement.setInt(1, id);
-            try (ResultSet cursor = statement.executeQuery()) {
-                return loadFrom(cursor).findFirst();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     @Override
     public List<Person> loadAll() {
@@ -83,6 +71,18 @@ public class SqlitePersonStore implements PersonStore {
         statement.setString(2, person.name());
         statement.setLong(3, person.birthday().getEpochSecond());
         statement.executeUpdate();
+    }
+
+    @Override
+    public Optional<Person> load(int id) {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM people WHERE id = ?")) {
+            statement.setInt(1, id);
+            try (ResultSet cursor = statement.executeQuery()) {
+                return loadFrom(cursor).findFirst();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private Stream<Person> load(String query) throws SQLException {
