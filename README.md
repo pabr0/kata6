@@ -99,4 +99,4 @@ The repository includes everything needed to run it: `pom.xml`, `src` and `db`.
 
 ## Video
 
-[Kata 6 video (≤ 7 min)](https://youtu.be/VIDEO_ID)
+[Kata 6 video](https://youtu.be/jlLPbLq6ecg)
